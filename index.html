@@ -2106,7 +2106,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 })();
 </script>
-<footer class="site-footer">Taskivoo · Les services de proximité en Belgique · <a href="#tv-privacy" data-tv-privacy>Politique de confidentialité / Privacyverklaring</a> · <a href="#tv-legal" data-tv-legal>Mentions légales et conditions / Wettelijke vermeldingen en voorwaarden</a></footer>
+
 <script>
 (() => {
  const client = window.proxiGoClient;
@@ -3044,7 +3044,8 @@ window.tvPreRegister=function(role){window.tvOpenTarget('bloc-inscription');cons
       button.className='button secondary';
       const id=Number(row.id);
       const available=!!row.pdf_available&&['invoice','credit_note'].includes(row.document_type)&&
-        Number.isSafeInteger(id)&&id>0&&/^TV-[0-9]{4}-(F|NC)-[0-9]{6,}$/.test(row.document_number||'');
+        Number.isSafeInteger(id)&&id>0&&(/^TV-[0-9]{4}-(F|NC)-[0-9]{6,}$/.test(row.document_number||'')||
+        (location.hostname==='havelange56.github.io'&&location.pathname.startsWith('/taskivoo-test/')&&row.document_number==='TEST - NON OFFICIEL'));
       button.textContent=available
         ? (downloadId===id&&isDownloading?t('Préparation…','Voorbereiden…'):t('Télécharger le PDF','Pdf downloaden'))
         : t('PDF non disponible','Pdf niet beschikbaar');
@@ -3078,13 +3079,15 @@ window.tvPreRegister=function(role){window.tvOpenTarget('bloc-inscription');cons
       const url=new URL(data.url);
       const number=row.document_number;
       const path=decodeURIComponent(url.pathname);
-      if(url.protocol!=='https:'||url.hostname!==testHost||
-          path!=='/storage/v1/object/sign/taskivoo-invoices/issued/'+number+'.pdf'||
-          !url.searchParams.get('token')||data.filename!==number+'.pdf')throw Error('Unexpected link');
+      const fixture=location.hostname==='havelange56.github.io'&&location.pathname.startsWith('/taskivoo-test/')&&id===1&&number==='TEST - NON OFFICIEL';
+      const filename=fixture?'TASKIVOO-TEST-frais-1.pdf':number+'.pdf';
+      const expectedPath='/storage/v1/object/sign/taskivoo-invoices/'+(fixture?'test/':'issued/')+filename;
+      if(url.protocol!=='https:'||url.hostname!==testHost||path!==expectedPath||
+          !url.searchParams.get('token')||data.filename!==filename)throw Error('Unexpected link');
       const link=document.createElement('a');
       link.href=url.href;
       link.rel='noreferrer noopener';
-      link.download=number+'.pdf';
+      link.download=filename;
       link.style.display='none';
       document.body.append(link);
       link.click();
@@ -3110,5 +3113,6 @@ window.tvPreRegister=function(role){window.tvOpenTarget('bloc-inscription');cons
   render();
 })();
 </script>
+<footer class="site-footer">Taskivoo · Les services de proximité en Belgique · <a href="#tv-privacy" data-tv-privacy>Politique de confidentialité / Privacyverklaring</a> · <a href="#tv-legal" data-tv-legal>Mentions légales et conditions / Wettelijke vermeldingen en voorwaarden</a></footer>
 </body>
 </html>
