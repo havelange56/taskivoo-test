@@ -2218,6 +2218,13 @@ window.taskivooDirect=(parent,r,role,user,valid,reload)=>{
 };
 })();
 </script>
+<section id="tv-financial-documents" data-tv-page="documents" class="service" hidden style="margin:12px auto;text-align:left">
+  <p id="tv-documents-intro">Retrouvez vos factures et notes de crédit TASKIVOO.</p>
+  <button id="tv-documents-refresh" type="button" class="button secondary">Actualiser mes documents</button>
+  <p id="tv-documents-status" role="status" aria-live="polite"></p>
+  <div id="tv-documents-list"></div>
+</section>
+
 <section id="taskivoo-compte" data-tv-page="compte" class="service" hidden style="margin:12px auto;text-align:left">
 <h2>Mon espace personnel</h2>
 <p id="taskivoo-compte-email"></p>
@@ -2650,15 +2657,15 @@ admin.querySelector('button').onclick=async()=>{const v=++av;list.replaceChildre
 (()=>{
 const c=window.proxiGoClient, nav=document.getElementById('tv-nav'), toggle=document.getElementById('tv-toggle'), title=document.getElementById('tv-page-title');
 let page='accueil',uid=null,role=null,version=0,recovery=false;
-const items=[['accueil','Accueil'],['tarifs','Tarifs et abonnements'],['annuaire','Trouver un prestataire'],['demande','Publier une demande','client'],['missions','Trouver des missions','provider'],['recues','Mes offres reçues','client'],['envoyees','Mes offres envoyées','provider'],['reservations','Mes réservations','auth'],['messages','Messagerie et réservations classiques','auth'],['revenus','Mes revenus annuels','provider'],['paiements','Mes paiements','provider'],['abonnements','Mes abonnements','client'],['compte','Mon compte'],['admin','Administration','auth']];
+const items=[['accueil','Accueil'],['tarifs','Tarifs et abonnements'],['annuaire','Trouver un prestataire'],['demande','Publier une demande','client'],['missions','Trouver des missions','provider'],['recues','Mes offres reçues','client'],['envoyees','Mes offres envoyées','provider'],['reservations','Mes réservations','auth'],['messages','Messagerie et réservations classiques','auth'],['revenus','Mes revenus annuels','provider'],['paiements','Mes paiements','provider'],['abonnements','Mes abonnements','client'],['documents','Mes documents','auth'],['compte','Mon compte'],['admin','Administration','auth']];
 const nodes=p=>[...document.querySelectorAll('[data-tv-page="'+p+'"]')];
-function allowed(p){if(window.tvTestOpen!==true&&!['accueil','tarifs','compte','admin'].includes(p))return false;const item=items.find(i=>i[0]===p);if(!item)return false;if(p==='annuaire'&&uid&&role!=='client')return false;if(p==='admin')return !!uid&&!!document.getElementById('tv-admin')&&!document.getElementById('tv-admin').hidden;if(p==='demande'&&!uid)return true;if(item[2]==='auth'&&!uid)return false;if(item[2]&&item[2]!=='auth'&&item[2]!==role)return false;return nodes(p).some(n=>!n.hidden);}
+function allowed(p){if(window.tvTestOpen!==true&&!['accueil','tarifs','compte','admin','documents'].includes(p))return false;const item=items.find(i=>i[0]===p);if(!item)return false;if(p==='annuaire'&&uid&&role!=='client')return false;if(p==='admin')return !!uid&&!!document.getElementById('tv-admin')&&!document.getElementById('tv-admin').hidden;if(p==='demande'&&!uid)return true;if(item[2]==='auth'&&!uid)return false;if(item[2]&&item[2]!=='auth'&&item[2]!==role)return false;return nodes(p).some(n=>!n.hidden);}
 function close(){nav.hidden=true;toggle.setAttribute('aria-expanded','false');}
 function sync(){document.querySelectorAll('[data-tv-page]').forEach(n=>n.classList.toggle('tv-off',n.dataset.tvPage!==(page==='admin'?'compte':page)));}
 function render(){
  const fragment=document.createDocumentFragment();
- const icons={accueil:'M3 10l9-7 9 7v11h-6v-7H9v7H3z',tarifs:'M4 5h16v14H4z M4 10h16',annuaire:'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14 M15 15l6 6',demande:'M12 5v14 M5 12h14',missions:'M3 7h18v14H3z M8 7V3h8v4 M3 12h18',recues:'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5',envoyees:'M12 16V4 M7 9l5-5 5 5 M4 16v5h16v-5',reservations:'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18',messages:'M3 4h18v13H9l-6 4z M7 9h10 M7 13h7',revenus:'M3 3v18h18 M7 16l5-6 4 3 5-7',paiements:'M3 6h18v14H3z M3 11h18 M7 16h4',abonnements:'M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',compte:'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M4 21v-2a8 8 0 0 1 16 0v2',admin:'M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z M9 12l2 2 4-4'};
- const groups=[['Mon activité',['accueil','annuaire','demande','missions','recues','envoyees','reservations','messages']],['Mes finances',['tarifs','revenus','paiements','abonnements']],['Mon espace',['compte','admin']]];
+ const icons={accueil:'M3 10l9-7 9 7v11h-6v-7H9v7H3z',tarifs:'M4 5h16v14H4z M4 10h16',annuaire:'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14 M15 15l6 6',demande:'M12 5v14 M5 12h14',missions:'M3 7h18v14H3z M8 7V3h8v4 M3 12h18',recues:'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5',envoyees:'M12 16V4 M7 9l5-5 5 5 M4 16v5h16v-5',reservations:'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18',messages:'M3 4h18v13H9l-6 4z M7 9h10 M7 13h7',revenus:'M3 3v18h18 M7 16l5-6 4 3 5-7',paiements:'M3 6h18v14H3z M3 11h18 M7 16h4',abonnements:'M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',documents:'M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h8',compte:'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M4 21v-2a8 8 0 0 1 16 0v2',admin:'M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z M9 12l2 2 4-4'};
+ const groups=[['Mon activité',['accueil','annuaire','demande','missions','recues','envoyees','reservations','messages']],['Mes finances',['tarifs','revenus','paiements','abonnements','documents']],['Mon espace',['compte','admin']]];
  for(const [heading,keys] of groups){const visible=keys.filter(allowed);if(!visible.length)continue;const group=document.createElement('div');group.className='tv-menu-group';const h=document.createElement('div');h.className='tv-menu-heading';h.textContent=heading;group.append(h);for(const p of visible){const label=items.find(i=>i[0]===p)[1];const b=document.createElement('button');b.type='button';b.dataset.menuPage=p;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',icons[p]);svg.append(path);const text=document.createElement('span');text.textContent=p==='messages'?'Messages et réservations':p==='compte'&&!uid?'Connexion / Inscription':p==='compte'&&role==='provider'?'Mon profil':label;b.append(svg,text);if(page===p)b.setAttribute('aria-current','page');b.onclick=()=>go(p);group.append(b);}fragment.append(group);}nav.replaceChildren(fragment);
 }
 function go(p,scroll=true){if(!allowed(p))p=uid?'accueil':'compte';page=p;sync();render();close();title.hidden=p==='accueil';title.firstElementChild.textContent=p==='compte'&&!uid?'Connexion à TASKIVOO':p==='compte'&&role==='provider'?'Mon profil':items.find(i=>i[0]===p)?.[1]||'';for(const n of nodes(p)){if(n.tagName==='DETAILS'&&!n.hidden)n.open=true;}if(p==='admin'){const a=document.getElementById('tv-admin');document.getElementById('bloc-connexion').open=true;if(a&&!a.hidden){a.open=true;requestAnimationFrame(()=>a.scrollIntoView({block:'start'}));return;}}if(scroll)window.scrollTo(0,0);}
@@ -2772,6 +2779,7 @@ for(const r of rows){const box=document.createElement('div');box.className='serv
   Object.assign(dictionary, {"Titre": "Titel", "🟢 Actif": "🟢 Actief", "⚪ Désactivé": "⚪ Gedeactiveerd", "Désactiver": "Deactiveren", "Réactiver": "Opnieuw activeren", "Type de compte : Prestataire": "Accounttype: Dienstverlener", "Type de compte : Client": "Accounttype: Klant", "Type de compte non reconnu": "Onbekend accounttype", "Les services et réservations se trouvent plus bas sur cette page. Le profil public reste à compléter.": "Je diensten en boekingen staan verderop op deze pagina. Je openbare profiel moet nog worden aangevuld.", "Chargement du compte…": "Account laden…", "Impossible de charger le type de compte.": "Accounttype laden mislukt.", "Enregistrement…": "Opslaan…", "Tu n’as encore enregistré aucune compétence.": "Je hebt nog geen vaardigheden opgeslagen."});
   Object.assign(dictionary, {"Prestataire professionnel": "Professionele dienstverlener", "Les prestataires doivent disposer de leur propre assurance professionnelle adaptée aux prestations proposées. L’engagement est obligatoire avant toute prestation.": "Dienstverleners moeten een eigen beroepsverzekering hebben die past bij hun diensten. De verklaring is verplicht vóór elke dienstverlening.", "Je certifie disposer de ma propre assurance professionnelle adaptée aux prestations que je propose sur TASKIVOO. Je m’engage à maintenir cette assurance valide et à fournir une attestation sur demande.": "Ik verklaar dat ik een eigen beroepsverzekering heb die past bij de diensten die ik op TASKIVOO aanbied. Ik verbind mij ertoe deze verzekering geldig te houden en op verzoek een attest te bezorgen.", "Ce compte ne peut plus proposer de prestations. Contactez TASKIVOO pour régulariser votre statut professionnel.": "Dit account mag geen diensten meer aanbieden. Neem contact op met TASKIVOO om uw beroepsstatuut te regulariseren.", "Professionnel": "Professioneel"});
   Object.assign(dictionary, {"Créer un compte": "Een account aanmaken", "Statut du prestataire": "Statuut van de dienstverlener", "Taskivoo · Les services de proximité en Belgique ·": "Taskivoo · Lokale diensten in België ·", "Les services de proximité en Belgique": "Lokale diensten in België"});
+  Object.assign(dictionary, {"Mes documents":"Mijn documenten"});
   const key = "taskivoo-language";
   let language = "fr"; try { if (localStorage.getItem(key) === "nl") language = "nl"; } catch (_) {}
   const button = document.getElementById("tv-language");
@@ -2974,6 +2982,132 @@ window.tvPreRegister=function(role){window.tvOpenTarget('bloc-inscription');cons
  setInterval(()=>{if(!document.hidden)refresh();},30000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
  if(c)c.auth.onAuthStateChange(()=>setTimeout(refresh,0));
+})();
+</script>
+<script id="taskivoo-financial-space-test">
+(()=>{
+  const client=window.proxiGoClient;
+  const panel=document.getElementById('tv-financial-documents');
+  if(!client||!panel)return;
+  const intro=document.getElementById('tv-documents-intro');
+  const refresh=document.getElementById('tv-documents-refresh');
+  const feedback=document.getElementById('tv-documents-status');
+  const list=document.getElementById('tv-documents-list');
+  const testHost='noehyuafbnhmtnwrwged.supabase.co';
+  let uid=null, generation=0, rows=[], state='idle', downloadId=null, isDownloading=false;
+  const t=(fr,nl)=>document.documentElement.lang==='nl'?nl:fr;
+  const kind=(v)=>({
+    invoice:t('Facture','Factuur'),
+    credit_note:t('Note de crédit','Creditnota'),
+    receipt:t('Reçu','Ontvangstbewijs'),
+    provider_statement:t('Justificatif prestataire','Overzicht dienstverlener')
+  }[v]||t('Document financier','Financieel document'));
+  const amount=(r)=>{
+    const value=Number(r.amount_total);
+    if(!Number.isFinite(value)||!(/^[A-Z]{3}$/.test(r.currency||'')))return '—';
+    try{return new Intl.NumberFormat(t('fr-BE','nl-BE'),{style:'currency',currency:r.currency}).format(value);}
+    catch{return '—';}
+  };
+  const date=(v)=>{
+    const d=new Date(v);
+    return v&&Number.isFinite(d.getTime())
+      ? new Intl.DateTimeFormat(t('fr-BE','nl-BE'),{timeZone:'Europe/Brussels',dateStyle:'medium'}).format(d)
+      : '—';
+  };
+  function render(){
+    intro.textContent=t('Retrouvez vos factures et notes de crédit TASKIVOO.','Bekijk uw TASKIVOO-facturen en creditnota’s.');
+    refresh.textContent=t('Actualiser mes documents','Mijn documenten vernieuwen');
+    refresh.disabled=state==='loading'||!uid||isDownloading;
+    const message={
+      idle:t('Vos documents émis apparaîtront ici.','Uw uitgegeven documenten verschijnen hier.'),
+      loading:t('Chargement des documents…','Documenten laden…'),
+      empty:t('Aucun document émis pour le moment.','Nog geen documenten uitgegeven.'),
+      ready:'',
+      error:t('Impossible de charger vos documents. Réessayez.','Uw documenten konden niet worden geladen. Probeer opnieuw.'),
+      downloading:t('Préparation du téléchargement sécurisé…','Beveiligde download voorbereiden…'),
+      download_error:t('Téléchargement impossible. Actualisez puis réessayez.','Download mislukt. Vernieuw de lijst en probeer opnieuw.')
+    };
+    feedback.textContent=message[state]||'';
+    const fragment=document.createDocumentFragment();
+    for(const row of rows){
+      const card=document.createElement('article');
+      card.className='service';
+      card.style.cssText='text-align:left;margin:12px 0;padding:14px;max-width:none';
+      const title=document.createElement('strong');
+      title.textContent=kind(row.document_type);
+      const number=document.createElement('p');
+      number.textContent=String(row.document_number||'—');
+      const detail=document.createElement('p');
+      detail.textContent=date(row.issued_at)+' · '+amount(row);
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='button secondary';
+      const id=Number(row.id);
+      const available=!!row.pdf_available&&['invoice','credit_note'].includes(row.document_type)&&
+        Number.isSafeInteger(id)&&id>0&&/^TV-[0-9]{4}-(F|NC)-[0-9]{6,}$/.test(row.document_number||'');
+      button.textContent=available
+        ? (downloadId===id&&isDownloading?t('Préparation…','Voorbereiden…'):t('Télécharger le PDF','Pdf downloaden'))
+        : t('PDF non disponible','Pdf niet beschikbaar');
+      button.disabled=!available||isDownloading||!uid;
+      button.addEventListener('click',()=>download(row,id));
+      card.append(title,number,detail,button);
+      fragment.append(card);
+    }
+    list.replaceChildren(fragment);
+  }
+  async function load(){
+    if(!uid||state==='loading'||isDownloading)return;
+    const owner=uid, version=++generation;
+    rows=[];state='loading';render();
+    try{
+      const {data,error}=await client.rpc('taskivoo_my_documents');
+      if(owner!==uid||version!==generation)return;
+      if(error||!Array.isArray(data))throw Error('Document list unavailable');
+      rows=data;state=rows.length?'ready':'empty';
+    }catch(_){if(owner===uid&&version===generation){rows=[];state='error';}}
+    finally{if(owner===uid&&version===generation)render();}
+  }
+  async function download(row,id){
+    if(!uid||isDownloading)return;
+    const owner=uid,version=generation;
+    isDownloading=true;downloadId=id;state='downloading';render();
+    try{
+      const {data,error}=await client.functions.invoke('taskivoo-document-download-test',{body:{document_id:id}});
+      if(owner!==uid||version!==generation)return;
+      if(error||data?.success!==true||typeof data.url!=='string')throw Error('Download unavailable');
+      const url=new URL(data.url);
+      const number=row.document_number;
+      const path=decodeURIComponent(url.pathname);
+      if(url.protocol!=='https:'||url.hostname!==testHost||
+          path!=='/storage/v1/object/sign/taskivoo-invoices/issued/'+number+'.pdf'||
+          !url.searchParams.get('token')||data.filename!==number+'.pdf')throw Error('Unexpected link');
+      const link=document.createElement('a');
+      link.href=url.href;
+      link.rel='noreferrer noopener';
+      link.download=number+'.pdf';
+      link.style.display='none';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      state='ready';
+    }catch(_){if(owner===uid&&version===generation)state='download_error';}
+    finally{if(owner===uid&&version===generation){isDownloading=false;downloadId=null;render();}}
+  }
+  function changeSession(session){
+    const next=session?.user?.id||null;
+    if(next===uid){panel.hidden=!uid;return;}
+    generation++;uid=next;rows=[];state='idle';isDownloading=false;downloadId=null;
+    panel.hidden=!uid;
+    render();
+  }
+  refresh.addEventListener('click',load);
+  // Load on opening the financial menu; no network calls inside the auth callback.
+  document.addEventListener('click',e=>{
+    if(e.target.closest?.('[data-menu-page="documents"]'))setTimeout(load,0);
+  },true);
+  client.auth.onAuthStateChange((_event,session)=>changeSession(session));
+  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  render();
 })();
 </script>
 </body>
